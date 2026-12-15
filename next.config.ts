@@ -11,6 +11,16 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Cuadros del recorrido de la home: versionados por carpeta (v1, v2…),
+  // así que se pueden cachear sin vencimiento.
+  headers() {
+    return [
+      {
+        source: "/recorrido/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {
