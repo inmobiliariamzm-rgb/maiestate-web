@@ -29,3 +29,75 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+/* ── Efectos de la home (recorrido, apariciones, inclinación 3D) ── */
+
+.recorrido-dot {
+  color: color-mix(in srgb, var(--color-cream) 45%, transparent);
+  transition: color 0.4s ease;
+}
+.recorrido-dot .recorrido-dot-bar {
+  width: 1rem;
+  transition: width 0.4s ease;
+}
+.recorrido-dot[data-active="true"] {
+  color: var(--color-gold);
+}
+.recorrido-dot[data-active="true"] .recorrido-dot-bar {
+  width: 2.5rem;
+}
+
+.recorrido-hint {
+  transform-origin: top;
+  animation: recorrido-hint 1.8s ease-in-out infinite;
+}
+@keyframes recorrido-hint {
+  0% { transform: scaleY(0); opacity: 1; }
+  60% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition:
+      opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .reveal[data-visible="true"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tilt {
+  position: relative;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform-style: preserve-3d;
+}
+.tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    circle at var(--tilt-x, 50%) var(--tilt-y, 50%),
+    color-mix(in srgb, var(--color-gold-light) 22%, transparent),
+    transparent 60%
+  );
+}
+@media (hover: hover) and (pointer: fine) {
+  .tilt:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recorrido-hint {
+    animation: none;
+  }
+}

@@ -11,6 +11,16 @@ import {
   getServiceCards,
 } from "@/lib/sanity/contenido";
 import { buildWhatsAppLink } from "@/lib/site";
+import ScrollRecorrido from "@/components/home/ScrollRecorrido";
+import Reveal from "@/components/home/Reveal";
+import Tilt from "@/components/home/Tilt";
+
+/** "Tu patrimonio, nuestra prioridad" → "Tu patrimonio," + "nuestra prioridad" en dorado. */
+function dividirTitulo(titulo: string) {
+  const i = titulo.indexOf(",");
+  if (i < 0) return { titulo };
+  return { titulo: titulo.slice(0, i + 1), destacado: titulo.slice(i + 1).trim() };
+}
 
 export default async function HomePage() {
   const [destacadas, zonas, testimonios, inicio, cards, secciones] =
@@ -25,45 +35,57 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-navy text-cream">
-        <svg
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 w-full text-navy-dark/60"
-          viewBox="0 0 1200 200"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path
-            fill="currentColor"
-            d="M0 200V90l120-40 100 30 140-70 160 50 130-35 150 45 120-30 140 40 140-25 100 20V200Z"
-          />
-        </svg>
+      <ScrollRecorrido
+        capitulos={[
+          {
+            etiqueta: inicio.heroEtiqueta,
+            ...dividirTitulo(inicio.heroTitulo),
+            texto: inicio.heroTexto,
+          },
+          {
+            etiqueta: "Tasaciones",
+            titulo: "Cada valor,",
+            destacado: "fundamentado.",
+            texto:
+              "Tasaciones con método comparativo y la firma de un Corredor Público Inmobiliario matriculado.",
+          },
+          {
+            etiqueta: "Compraventa",
+            titulo: "De la reserva a la",
+            destacado: "escritura.",
+            texto: "Te acompañamos en cada paso de la operación, con toda la documentación en regla.",
+          },
+          {
+            etiqueta: "Alquileres · Contable",
+            titulo: "Tu propiedad,",
+            destacado: "bien administrada.",
+            texto: "Alquileres, consorcios y fondos de comercio, con un Departamento Contable propio.",
+          },
+        ]}
+        ctaPrimario={{ href: "/servicios/tasaciones", label: "Tasá tu propiedad" }}
+        ctaSecundario={{ href: "/propiedades", label: "Ver propiedades" }}
+      />
 
-        <div className="relative mx-auto max-w-6xl px-6 py-20 sm:py-28">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-gold">
-            {inicio.heroEtiqueta}
-          </p>
-          <h1 className="max-w-2xl font-serif text-4xl font-semibold leading-tight sm:text-5xl">
-            {inicio.heroTitulo}
-          </h1>
-          <p className="mt-5 max-w-xl text-base text-cream/80">
-            {inicio.heroTexto}
-          </p>
-
-          <div className="mt-10">
+      <section className="relative bg-navy text-cream">
+        <div className="relative mx-auto max-w-6xl px-6 py-14">
+          <Reveal>
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-gold">
+              Buscá tu próxima propiedad
+            </p>
             <PropertySearchForm variant="hero" zonas={zonas} />
-          </div>
+          </Reveal>
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-16">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {inicio.pilares.map((p) => (
-            <div key={p.titulo} className="border-l-2 border-gold pl-4">
+          {inicio.pilares.map((p, i) => (
+            <Reveal key={p.titulo} delay={i * 120} className="border-l-2 border-gold pl-4">
               <h3 className="font-serif text-lg font-semibold text-navy">
                 {p.titulo}
               </h3>
               <p className="mt-2 text-sm text-navy/70">{p.texto}</p>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -86,8 +108,12 @@ export default async function HomePage() {
 
           {destacadas.length > 0 ? (
             <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {destacadas.map((property) => (
-                <PropertyCard key={property.id} property={property} />
+              {destacadas.map((property, i) => (
+                <Reveal key={property.id} delay={(i % 3) * 120}>
+                  <Tilt className="h-full rounded-sm">
+                    <PropertyCard property={property} />
+                  </Tilt>
+                </Reveal>
               ))}
             </div>
           ) : (
@@ -104,9 +130,9 @@ export default async function HomePage() {
           title={inicio.serviciosTitulo}
           align="center"
         />
-        <div className="mt-8">
+        <Reveal className="mt-8">
           <ServiceGrid cards={cards} areas={secciones.areas} />
-        </div>
+        </Reveal>
       </section>
 
       <section className="border-y border-navy/10 bg-white py-16">
@@ -146,7 +172,7 @@ export default async function HomePage() {
       </section>
 
       <section className="bg-navy py-16 text-cream">
-        <div className="mx-auto max-w-4xl px-6 text-center">
+        <Reveal className="mx-auto max-w-4xl px-6 text-center">
           <SectionHeading
             eyebrow={inicio.porQueEtiqueta}
             title={inicio.porQueTitulo}
@@ -155,7 +181,7 @@ export default async function HomePage() {
           <p className="mt-6 text-cream/80">
             {inicio.porQueTexto}
           </p>
-        </div>
+        </Reveal>
       </section>
 
       {/* Solo testimonios reales: si no hay cargados, la sección no se muestra. */}
@@ -191,7 +217,7 @@ export default async function HomePage() {
       )}
 
       <section className="bg-gold/10 py-16">
-        <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 px-6 text-center">
+        <Reveal className="mx-auto flex max-w-4xl flex-col items-center gap-6 px-6 text-center">
           <h2 className="font-serif text-3xl font-semibold text-navy sm:text-4xl">
             {inicio.cierreTitulo}
           </h2>
@@ -214,7 +240,7 @@ export default async function HomePage() {
               Hablá con un asesor
             </a>
           </div>
-        </div>
+        </Reveal>
       </section>
     </>
   );
